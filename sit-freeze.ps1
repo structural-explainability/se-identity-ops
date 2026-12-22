@@ -2,7 +2,7 @@
 
 <#
 ============================================================
-sit.ps1 (ALL-PY-SRC-REPOS)
+sit-freeze.ps1 (ALL-PY-SRC-REPOS)
 ============================================================
 Updated: 2026-09-25
 
@@ -14,7 +14,7 @@ and is a popular terminal for developers.
 
 To get situated, run this script in your PowerShell terminal:
 
-.\sit.ps1
+.\sit-freeze.ps1
 
 As Needed:
 
@@ -33,7 +33,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Then:
 
-.\sit.ps1
+.\sit-freeze.ps1
 
 #>
 
@@ -43,6 +43,10 @@ $ErrorActionPreference = "Stop"
 # set up or update Python environment
 uvx pup-clean --delete
 uv self update
+
+# CUSTOM: Pin the research environment to Python 3.14.
+# WHY: Frozen clingo 5.8.2 has no Python 3.15 Windows wheel.
+uv python pin 3.14
 uv python install
 
 # RESEARCH-FREEZE: do not run "uv lock --upgrade" in this repository.
@@ -58,8 +62,12 @@ uv python install
 #      adapter.toml files. Do not edit or regenerate committed results; a rerun is a
 #      new result and is recorded separately.
 # uv lock --upgrade
+# use this instead:
+uv sync --locked
+if ($LASTEXITCODE -ne 0) {
+    throw "Environment synchronization failed. Check .python-version and uv.lock."
+}
 
-uv sync
 uv audit
 
 # set up and run git hooks

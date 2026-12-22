@@ -20,6 +20,20 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Report distinct class pairs next to the per-group sum in `collisions`.
 - Decide whether probes need a check of their own.
 
+### Changed
+
+```text
+M  .python-version
+MM CHANGELOG.md
+M  CITATION.cff
+M  SE_MANIFEST.toml
+M  docs/en/related-work.md
+ M lace/results/lace_attempts.json
+M  prek.toml
+M  pyproject.toml
+R  sit.ps1 -> sit-freeze.ps1
+```
+
 ---
 
 ## [0.1.0] - 2026-11-03
@@ -80,12 +94,38 @@ Follow these steps exactly when creating a new release.
 
 ### Task 2. Set Up and Validate
 
-First, as needed:
-cd examples/purl_authorities/drivers/js
-and run before running drivers:
+Recommended on Windows. Keep tools updated and check Markdown (requires extra tooling).
 
 ```shell
+git update-git-for-windows
+uv self update
+uvx pup-clean@latest
+uvx pup-clean@latest --delete
+npx markdownlint-cli2 --fix
+
+# check complexity; no output is good C or below is good
+uvx radon cc src -s -a -n C
+uvx radon cc src -s -a
+uvx radon mi src -s
+```
+
+Required. Update GitHub Actions and
+pin all action references to specific vx.y.z SHAs.
+Then audit the resulting GitHub configuration
+for security findings.
+Informational/ignored and some suppressed are fine.
+
+```shell
+uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
+uvx zizmor@latest .github/
+```
+
+As needed, run before running drivers:
+
+```shell
+cd examples/purl_authorities/drivers/js
 npm ci
+cd ../../../..
 ```
 
 Return to root project folder and run:
@@ -93,22 +133,18 @@ Return to root project folder and run:
 ```pwsh
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
-.\sit.ps1
+./sit-freeze.ps1
 
+uvx cffconvert --validate
+uvx --with packaging validate-pyproject pyproject.toml
+uvx se-manifest-schema validate-manifest --strict
 
-uv lock
-foreach ($v in '3.12','3.13','3.14','3.15') {
+uv lock --check
+
+foreach ($v in '3.12','3.13','3.14') {
   Write-Host "=== Python $v"
   uv run --isolated --frozen --python $v --no-default-groups --group dev python -m pytest -q
 }
-
-uvx gha-tools autoupdate --pin=all --write .github/workflows
-
-uvx zizmor@latest .github/
-# suppressed and informational are okay
-
-uvx cffconvert --validate
-uvx se-manifest-schema validate-manifest --strict
 
 uv run python -c "import shutil; from pathlib import Path; shutil.rmtree(Path('dist'), ignore_errors=True)"
 

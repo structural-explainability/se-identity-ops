@@ -129,7 +129,7 @@ The principal reference is
 
 The comparison also draws on the following publications:
 
-- **LACE:** [Bienvenu, Cima, and Gutiérrez-Basulto, PODS 2022](https://www.labri.fr/perso/meghyn/papers/BieCimGut-PODS22.pdf)
+- **LACE:** [Bienvenu, Cima, and Gutiérrez-Basulto, PODS 2022](https://doi.org/10.1145/3517804.3526233)
 - **LACE+:** [Combining Global and Local Merges, KR 2023](https://arxiv.org/abs/2305.16926)
 - **ASPEN:** [ASPEN: ASP-Based System for Collective Entity Resolution, KR 2024](https://arxiv.org/abs/2408.06961)
 - **ASPEN+:** [Advances in Logic-Based Entity Resolution: Enhancing ASPEN with Local Merges and Optimality Criteria, KR 2025](https://arxiv.org/abs/2508.10504)
@@ -827,7 +827,7 @@ interpreter built on these foundations.
 ### Sources
 
 - Bienvenu et al., [Recent Advances in Logic-Based Entity Resolution](https://orca.cardiff.ac.uk/id/eprint/181984/).
-- Bienvenu, Cima, and Gutiérrez-Basulto, [LACE](https://www.labri.fr/perso/meghyn/papers/BieCimGut-PODS22.pdf).
+- Bienvenu, Cima, and Gutiérrez-Basulto, [LACE](https://doi.org/10.1145/3517804.3526233).
 - Bienvenu, Cima, Gutiérrez-Basulto, and Ibáñez-García, [Combining Global and Local Merges](https://arxiv.org/abs/2305.16926).
 - Xiang et al., [ASPEN](https://arxiv.org/abs/2408.06961).
 - Xiang et al., [ASPEN+](https://arxiv.org/abs/2508.10504).

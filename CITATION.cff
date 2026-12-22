@@ -41,11 +41,12 @@ abstract: >
   implementations. Related work, including LACE, LACE+, ASPEN, and ASPEN+, is
   documented in the repository.
 
+# REQ: Same keywords as pyproject.toml, alphabetical, no duplicates.
 keywords:
-  - structural-explainability
-  - identity
-  - operational-identity
   - domain-specific-language
   - entity-resolution
+  - identity
   - lean4
+  - operational-identity
   - research-software
+  - structural-explainability
