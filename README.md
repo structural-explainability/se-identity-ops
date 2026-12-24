@@ -1111,16 +1111,16 @@ The principal research records provide complementary detail:
 
 The repository includes three PowerShell maintenance scripts:
 
-- `sit.ps1`: Environment, hooks, formatting, linting, type checking, tests, and documentation.
+- `sit-freeze.ps1`: Environment, hooks, formatting, linting, type checking, tests, and documentation.
 - `rel.ps1`: Lean release verification.
 - `shape.ps1`: Project structure report.
 
-Dependency and hook updates are disabled in `sit.ps1`
+Dependency and hook updates are disabled in `sit-freeze.ps1`
 during the research freeze.
 
 The locked Python dependency versions are retained in `uv.lock`.
 The reasons and procedure for deliberate updates are documented
-in the RESEARCH-FREEZE notes in `sit.ps1`.
+in the RESEARCH-FREEZE notes in `sit-freeze.ps1`.
 
 ## Changelog
 

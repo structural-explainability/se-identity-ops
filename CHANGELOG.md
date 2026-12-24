@@ -22,17 +22,16 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Changed
 
-```text
-M  .python-version
-MM CHANGELOG.md
-M  CITATION.cff
-M  SE_MANIFEST.toml
-M  docs/en/related-work.md
- M lace/results/lace_attempts.json
-M  prek.toml
-M  pyproject.toml
-R  sit.ps1 -> sit-freeze.ps1
-```
+- The research environment is pinned to Python 3.14, and Python 3.15 is no longer
+  listed as supported: the frozen clingo 5.8.2 release has no Python 3.15 wheels.
+- `clingo` is installed only from prebuilt wheels.
+- `sit.ps1` is renamed `sit-freeze.ps1` and installs from the lockfile with
+  `uv sync --locked`.
+- LACE references link to the DOI.
+- Keywords match in `CITATION.cff` and `pyproject.toml`.
+- Lean CI, documentation deployment, `rel.ps1`, and Markdown lint settings follow the
+  current SE Lean standard. The Ruff hook is v0.17.8.
+- `SE_MANIFEST.toml` uses schema version 0.9.0.
 
 ---
 
