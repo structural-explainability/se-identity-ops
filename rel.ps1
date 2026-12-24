@@ -2,32 +2,34 @@
 
 <#
 =================================
-rel.ps1 (SE-IDENTITY-OPS: adapted from ALL SE LEAN REPOS)
+rel.ps1 (ALL SE LEAN REPOS)
 =================================
-Updated: 2026-11-02
+Updated: 2026-12-23
 
 WHAT: Run the repository Lean release-validation sequence.
 WHEN: Before tagging a release, and after changing any Lean file, lakefile.toml,
       lean-toolchain, CITATION.cff, SE_MANIFEST.toml, or Markdown.
-WHY: Confirms the Lean core builds with warnings as failures, its tests run, no
-     axiom or native_decide is introduced, and the repository files validate.
+WHY: Confirms the Lean source builds with warnings as failures, its tests run,
+     its linter passes, no unapproved axiom is introduced, and the repository
+     files validate.
 HOW: Run from the repository root in PowerShell 7.3 or later:
 
      .\rel.ps1
 
-TOOLS: elan, lake, uvx (cffconvert, se-manifest-schema), npx (markdownlint-cli2).
+TOOLS: elan, lake, git, uvx (cffconvert, se-manifest-schema,
+       se-theory-reference-kit), npx (markdownlint-cli2).
 SKILLS: Lean 4, Lake, release validation, PowerShell.
-OBS: It does not build or publish the Python package. Python checks are in sit.ps1
-     and in pytest.
-OBS: Pre-checks: .github/workflows/ci-lean.yml. This script runs the same commands.
-OBS: Adapted from se-theory-persistence/rel.ps1. Omitted because this repository has
-     no reference/ folder, no lint/ folder, and no generated data/ artifacts:
-     the Batteries lint step and the theory-reference export and validation steps (E, F).
-OBS: This repository depends on se-theory-persistence, which shares the SE module
+REQ: Repository MUST contain a lint/ folder with its own Lean lint package.
+REQ: Keep this file identical in every SE Lean repository.
+OBS: It does not build or publish a local Python package. Python checks are
+     in sit.ps1.
+OBS: Pre-checks: .github/workflows/ci-lean.yml.
+OBS: Repositories that depend on other SE theory packages share the SE module
      root, so leanchecker and axiom-audit cannot resolve the modules (step C).
      The source scan runs instead, as in ci-lean.yml.
+OBS: Repositories without reference/theory-reference.toml are not theories.
+     The theory-reference steps (E and F) are skipped there.
 OBS: #Requires 7.3 because $PSNativeCommandUseErrorActionPreference needs it.
-CUSTOM: Update the axiom-audit tag together with ci-lean.yml.
 
 As Needed:
 
@@ -69,9 +71,7 @@ function Invoke-Step {
         [string]$Command,
 
         [Parameter(Mandatory = $true)]
-        [scriptblock]$Script,
-
-        [int[]]$AllowedExitCodes = @(0)
+        [scriptblock]$Script
     )
 
     Write-Host ""
@@ -80,40 +80,7 @@ function Invoke-Step {
     Write-Host "============================================================"
     Write-Host $Command
 
-    $allowsNonzeroExit = @(
-        $AllowedExitCodes | Where-Object { $_ -ne 0 }
-    ).Count -gt 0
-
-    if (-not $allowsNonzeroExit) {
-        # WHY: Preserve normal fail-fast behavior for strict steps.
-        & $Script
-        return
-    }
-
-    $oldNativeErrorPreference = $PSNativeCommandUseErrorActionPreference
-    $exitCode = 0
-
-    try {
-        # WHY: Explicitly advisory steps may report findings without stopping
-        # the release-validation sequence.
-        $PSNativeCommandUseErrorActionPreference = $false
-
-        & $Script
-        $exitCode = $LASTEXITCODE
-    }
-    finally {
-        $PSNativeCommandUseErrorActionPreference = $oldNativeErrorPreference
-    }
-
-    if ($exitCode -notin $AllowedExitCodes) {
-        throw "$Section failed with exit code $exitCode."
-    }
-
-    if ($exitCode -ne 0) {
-        Write-Host ""
-        Write-Host "Command reported findings with allowed exit code $exitCode."
-        Write-Host "Release validation will continue."
-    }
+   & $Script
 }
 
 # ============================================================
@@ -153,6 +120,17 @@ Invoke-Step "B2) Run Lean tests" "lake test" {
     lake test
 }
 
+Invoke-Step "B3) Run Lean linter" "cd lint; lake update; lake lint" {
+    Push-Location (Join-Path $PSScriptRoot "lint")
+    try {
+        lake update
+        lake lint
+    }
+    finally {
+        Pop-Location
+    }
+}
+
 # ============================================================
 # === C) Check lean and SE project files ===
 # ============================================================
@@ -177,8 +155,8 @@ Invoke-Step "C1) Run Lean env checker" "lake env leanchecker SE SETest" {
 Invoke-Step `
     "C2) Audit axioms" `
     "axiom-audit --allow propext,Classical.choice,Quot.sound" {
-    # WHY: Same axiom-audit tag that the pinned lean-action runs in ci-lean.yml C2.
-    #      Update both together.
+    # WHY: Audit compiled declarations against the permitted axioms.
+    #      Keep the allowlist consistent with ci-lean.yml C3.
     if ($hasSeDependencies) {
         Write-Host "This repo depends on other SE theory packages that share the SE module root; axiom-audit cannot resolve their modules."
         Write-Host "Falling back to a source scan for axiom declarations and native_decide."
@@ -239,7 +217,16 @@ Invoke-Step `
         Pop-Location
     }
 
-    lake env (Join-Path $auditDir ".lake\build\bin\axiom-audit.exe") --allow propext,Classical.choice,Quot.sound
+    $auditExecutable = if ($IsWindows) {
+        "axiom-audit.exe"
+    }
+    else {
+        "axiom-audit"
+    }
+
+    $auditPath = Join-Path $auditDir ".lake/build/bin/$auditExecutable"
+
+    lake env $auditPath --allow propext,Classical.choice,Quot.sound
 }
 
 # ============================================================
@@ -256,6 +243,75 @@ Invoke-Step "D2) Validate SE manifest" "uvx se-manifest-schema validate-manifest
 
 Invoke-Step "D3) Check Markdown with markdownlint" "npx markdownlint-cli2" {
     npx markdownlint-cli2
+}
+
+# WHY: Only theory repositories declare a theory reference.
+$theoryReference = Join-Path $PSScriptRoot "reference/theory-reference.toml"
+
+if (Test-Path -LiteralPath $theoryReference -PathType Leaf) {
+    # ============================================================
+    # === E) Theory-reference inspection ===
+    # ============================================================
+
+    Invoke-Step `
+        "E1) Inspect resolved theory-reference declarations" `
+        "uvx se-theory-reference-kit@latest inspect" {
+        uvx se-theory-reference-kit@latest inspect
+    }
+
+    # ============================================================
+    # === F) Final theory-reference generation and validation ===
+    # ============================================================
+
+    Invoke-Step `
+        "F1) Regenerate reference JSON artifacts" `
+        "uvx se-theory-reference-kit@latest export" {
+        uvx se-theory-reference-kit@latest export
+    }
+
+    Invoke-Step `
+        "F2) Rebuild generated reference catalog" `
+        "uvx se-theory-reference-kit@latest catalog" {
+        uvx se-theory-reference-kit@latest catalog
+    }
+
+    Invoke-Step `
+        "F3) Confirm generated JSON artifacts are current" `
+        "uvx se-theory-reference-kit@latest export --check" {
+        uvx se-theory-reference-kit@latest export --check
+    }
+
+    Invoke-Step `
+        "F4) Confirm generated reference catalog is current" `
+        "uvx se-theory-reference-kit@latest catalog --check" {
+        uvx se-theory-reference-kit@latest catalog --check
+    }
+
+    Invoke-Step `
+        "F5) Validate reference artifacts" `
+        "uvx se-theory-reference-kit@latest validate" {
+        uvx se-theory-reference-kit@latest validate
+    }
+
+    Invoke-Step `
+        "F6) Run strict reference validation" `
+        "uvx se-theory-reference-kit@latest validate --strict" {
+        uvx se-theory-reference-kit@latest validate --strict
+    }
+
+    Invoke-Step `
+        "F7) Inspect final resolved declarations" `
+        "uvx se-theory-reference-kit@latest inspect" {
+        uvx se-theory-reference-kit@latest inspect
+    }
+
+    Invoke-Step "F8) Stage final generated artifacts" "git add -A" {
+        git add -A
+    }
+}
+else {
+    Write-Host ""
+    Write-Host "SKIPPED: E and F theory-reference steps; this repo has no reference/theory-reference.toml."
 }
 
 # ============================================================
