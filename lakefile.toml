@@ -34,7 +34,7 @@ testDriver = "SETest"
 [[require]]
 name = "se-theory-persistence"
 git = "https://github.com/structural-explainability/se-theory-persistence"
-rev = "v0.6.1"
+rev = "87c41c00f9cdbc4179ae9d95c71e732976f94a76" # OBS: v0.9.0 with SE.Persistence.Commitment.Finite, which no release includes yet.
 
 # ============================================================
 # === PUBLIC LIBRARY ===
@@ -56,3 +56,16 @@ globs = ["SE", "SE.IdentityOps.*"]
 name = "SETest"
 roots = ["SETest.IdentityOps"]
 globs = ["SETest", "SETest.IdentityOps.*"]
+
+# ============================================================
+# === STATUS PROGRAM ===
+# ============================================================
+# Runs the verified status check on cases from standard input.
+# tests/test_lean_status.py compares its answers with Python.
+#
+# Build with:
+# lake build status-check
+
+[[lean_exe]]
+name = "status-check"
+root = "SETest.IdentityOps.StatusCases"

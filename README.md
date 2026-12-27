@@ -460,6 +460,7 @@ The following properties are proved:
 - Programs without `judge` preserve consistency (`run_preserves_consistency`).
 - A pair's `status` is required, forbidden, or undetermined according to the Persistence admissible-relation interpretation.
 - Operation order can affect outcomes (`licensing_order_matters`).
+- For finite lists of commitments, `statusCheck` computes the same status that `status` specifies (`statusCheck_eq_status`).
 
 The proof checks use only
 `propext`, `Classical.choice`, and `Quot.sound`,
@@ -470,6 +471,13 @@ Correspondence between the Lean semantics and the Python interpreter
 is a separate verification obligation.
 
 The repository includes interpreter tests that exercise this correspondence.
+Pair statuses are also compared with the compiled Lean program:
+
+```shell
+lake build status-check
+uv run python -m pytest tests/test_lean_status.py --no-cov
+```
+
 The relationship and remaining obligations are documented in
 [SEMANTICS.md](./SEMANTICS.md#correspondence).
 
@@ -1054,7 +1062,7 @@ src/se_identity_ops/
     results, loader, command-line interface
 
 SE/IdentityOps/
-    Lean syntax, semantics, and properties
+    Lean syntax, semantics, finite status, and properties
 
 SETest/IdentityOps/
     Lean checks

@@ -150,6 +150,17 @@ only where a specific difference was demonstrated.
 The report says whether the difference is vocabulary, cost, or power.
 Successful execution is not taken as a contribution.
 
+### D-018. Computed status is separate from specified status
+
+`status` remains the specification and is not changed.
+`statusCheck` computes it from finite lists, using the checks that Persistence owns,
+and `statusCheck_eq_status` proves that the two are equal.
+The Python `Relation` and the exhaustive oracle are kept as independent implementations,
+because the comparison depends on their independence.
+
+Persistence is pinned to a commit, because no release includes the finite checks yet.
+The pin changes to a release tag when one does.
+
 ## Rejected Designs
 
 ### R-001. The first seven-construct proposal

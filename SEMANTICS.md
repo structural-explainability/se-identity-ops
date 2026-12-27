@@ -316,6 +316,14 @@ What checks it:
 - Pair statuses: an exhaustive comparison with an enumeration of admissible
   relations on all assignments for 3 and 4 items, and a fixed sample for 5 and 6
   (`tests/test_oracle.py`), and the interpreter run end to end for 3 items.
+- Pair statuses against compiled Lean: `statusCheck` in `SE/IdentityOps/Finite.lean`
+  is proved equal to `status` for all finite lists of commitments
+  (`statusCheck_eq_status`).
+  `tests/test_lean_status.py` compares the compiled program with the Python `Relation`
+  and with the enumeration on the same cases: every assignment to the 9 ordered pairs
+  of 3 items, every assignment for 4 items, and fixed samples for 5 and 6.
+  It also compares the interpreter's answers, end to end, for 3 items.
+  Continuous integration (CI) builds the program and runs the comparison.
 - Command effects: `tests/test_interpreter.py` and `tests/test_order.py` check each
   case of `apply` and `judge`, and the order dependence, against the Lean statements.
 - Agreement with an independent encoding: the LACE-style clingo encodings in
@@ -323,6 +331,10 @@ What checks it:
 
 What it does not cover:
 
+- Command effects against compiled Lean: `step` and `run` are not computable, so
+  `judge` and `apply` are compared with the Lean statements only through Python tests.
+- The code around `statusCheck` that reads cases and writes answers.
+  It is tested, not proved.
 - Programs larger than the cases above.
   The Chicago-scale runs are checked against
   independent recomputation of the counts, not against Lean.

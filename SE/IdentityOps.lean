@@ -7,6 +7,7 @@ module -- shake: keep-all
 
 public import SE.IdentityOps.Syntax
 public import SE.IdentityOps.Semantics
+public import SE.IdentityOps.Finite
 public import SE.IdentityOps.Properties
 
 /-!

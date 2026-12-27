@@ -16,12 +16,24 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - A real persistence dataset (see `examples/persistence/LIMITATION.md`).
 - Run ASPEN and ASPEN+ on the Chicago slice and compare explanations.
 - An independently documented criterion for what Vendor ID denotes, with expectations recorded first.
-- A differential test of the Python interpreter against a compiled Lean executable.
+- A differential test of command effects (`judge` and `apply`) against a compiled Lean executable.
 - Report distinct class pairs next to the per-group sum in `collisions`.
 - Decide whether probes need a check of their own.
 
+### Added
+
+- Computable pair status in Lean (`SE.IdentityOps.Finite`): `statusCheck`, proved equal
+  to `status` for all finite lists of commitments, including inconsistent ones.
+  `status` is unchanged.
+- `status-check`, a compiled Lean program that answers status cases, and a test that
+  compares it with the Python implementation and the exhaustive oracle.
+- A CI workflow that builds the program and runs the comparison.
+
 ### Changed
 
+- The Lean files use the current Persistence source in place of v0.6.1, pinned to a commit
+  until a release includes the finite checks.
+- `SE_MANIFEST.toml` declares the dependency on `se-theory-persistence`.
 - The research environment is pinned to Python 3.14, and Python 3.15 is no longer
   listed as supported: the frozen clingo 5.8.2 release has no Python 3.15 wheels.
 - `clingo` is installed only from prebuilt wheels.

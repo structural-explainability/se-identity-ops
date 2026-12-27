@@ -383,6 +383,7 @@ The proved properties include:
 - Programs without `judge` preserve consistency.
 - Identity status follows the admissible-relation interpretation of recorded commitments.
 - The order of operations can affect the resulting commitments.
+- A computable status check agrees with the specified status for all finite commitments.
 
 The formal checks use `propext`, `Classical.choice`,
 and `Quot.sound`, with no `sorry`.

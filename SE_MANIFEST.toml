@@ -35,7 +35,9 @@ role = "pilot"
 # === Dependency Declarations ===
 
 [depends]
-required = []
+required = [
+  { repository = "se-theory-persistence", kind = "semantic" },
+]
 optional = []
 
 # === Provided Artifacts ===
@@ -61,6 +63,7 @@ artifacts = [
 includes = [
     "a typed command language for judging, proposing, applying, checking, and explaining identity-relevant operations",
     "Lean 4 statement of the command semantics over the Persistence commitment calculus, with proved properties",
+    "computable pair status for finite commitments, proved equal to the specified status",
     "a deterministic Python reference interpreter with immutable snapshots and structured explanations",
     "audit of an implementation mechanism against a declared criterion",
     "three research-target experiments with recorded expectations, controls, and independent verification, plus one exploratory authority-substitution experiment",

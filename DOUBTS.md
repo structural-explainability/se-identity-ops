@@ -134,7 +134,8 @@ The Lean files are not a proof about the Python code.
 The obligation is partially checked through unit tests and
 independent finite-state enumeration:
 exhaustive for carriers of 3 and 4 items, sampled for 5 and 6.
-The Python interpreter has not been
+Pair statuses are also compared with a compiled Lean program.
+Command effects have not been
 compared directly with an executable Lean model.
 
 #### Current Knowledge
@@ -143,9 +144,15 @@ Lean's state has no log and no snapshot index.
 Blocked steps leave the Lean state
 unchanged but add a log entry and a snapshot in Python.
 
+`statusCheck` is proved equal to `status` for all finite lists of commitments
+(`statusCheck_eq_status`).
+The compiled program, the Python `Relation`, and the enumeration gave the same status
+on every shared case (`tests/test_lean_status.py`).
+This is agreement on those cases, not a proof about the Python code.
+
 #### Remaining Work
 
-State the correspondence per command as a differential test
+State the correspondence of `judge` and `apply` as a differential test
 against a compiled Lean executable, in the style of Cedar, or reduce the claim.
 
 ### UM-006. (OPEN) Single Author

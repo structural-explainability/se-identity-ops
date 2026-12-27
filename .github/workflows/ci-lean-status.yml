@@ -1,0 +1,79 @@
+# ============================================================
+# .github/workflows/ci-lean-status.yml (se-identity-ops)
+# ============================================================
+# Updated: 2026-12-27
+#
+# WHAT: Compiles the verified Lean status program and compares its answers
+#       with the Python implementation and the exhaustive oracle.
+#
+# WHY: ci-lean.yml checks the Lean proofs, and ci-python-zensical.yml checks the
+#      Python code. This workflow is where the two are run on the same cases.
+#
+# REQ: CI MUST NOT introduce rules that are not reproducible locally.
+# REQ: Keep this check separate from ci-lean.yml, which is identical in every
+#      SE Lean repository.
+#
+# OBS: Agreement on the compared cases is a test result, not a proof about the
+#      Python code.
+# OBS: CI validates only; it never persists file changes.
+# ============================================================
+
+name: CI (Lean and Python status)
+
+on:
+  push:
+    branches: [main] # WHY: Run when pushing to main branch.
+  pull_request:
+    branches: [main] # WHY: Run on pull requests targeting main branch.
+  workflow_dispatch: # WHY: Allow manual triggering from Actions tab.
+
+permissions: # WHY: Use least privileges required.
+  contents: read # WHY: Checks only read repository contents.
+
+concurrency:
+  group: ci-lean-status-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+  # WHY: Cancel a running check when new code is pushed to the same branch.
+
+env:
+  PYTHONUNBUFFERED: "1" # WHY: Real-time logging.
+  REQUIRE_LEAN_STATUS: "1" # WHY: Fail, rather than skip, if the Lean program is missing.
+
+jobs:
+  lean-status:
+    name: Compare Lean, Python, and the oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # WHY: Prevent hanging jobs. If over time, likely stuck.
+
+    steps:
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+
+      - name: A2) Set up Lean toolchain
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          build: false
+          test: false
+          lint: false
+          # WHY: Only install Lean here; the steps below build the program.
+          use-github-cache: false
+          # WHY: Build from the current source, with no restored files.
+
+      - name: A3) Install uv (with caching and uv.lock awareness)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: A4) Install the project and the dev group from the lockfile
+        run: uv sync --frozen --no-default-groups --group dev
+        # WHY: Install only what tests need.
+
+      - name: B1) Build the Lean status program
+        run: lake build --wfail status-check
+        # WHY: --wfail fails the build on any warning, including `sorry`.
+
+      - name: B2) Compare Lean, Python, and the oracle
+        run: uv run --frozen --no-sync python -m pytest tests/test_lean_status.py --no-cov
