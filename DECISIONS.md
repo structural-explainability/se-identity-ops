@@ -158,8 +158,7 @@ and `statusCheck_eq_status` proves that the two are equal.
 The Python `Relation` and the exhaustive oracle are kept as independent implementations,
 because the comparison depends on their independence.
 
-Persistence is pinned to a commit, because no release includes the finite checks yet.
-The pin changes to a release tag when one does.
+Persistence is pinned to v0.10.0, the first release that includes the finite checks.
 
 ## Rejected Designs
 

@@ -31,8 +31,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Changed
 
-- The Lean files use the current Persistence source in place of v0.6.1, pinned to a commit
-  until a release includes the finite checks.
+- The Lean files use Persistence v0.10.0 in place of v0.6.1.
 - `SE_MANIFEST.toml` declares the dependency on `se-theory-persistence`.
 - The research environment is pinned to Python 3.14, and Python 3.15 is no longer
   listed as supported: the frozen clingo 5.8.2 release has no Python 3.15 wheels.
