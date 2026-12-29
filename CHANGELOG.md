@@ -31,7 +31,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Changed
 
-- The Lean files use Persistence v0.10.0 in place of v0.6.1.
+- The Lean files use Persistence v0.11.0 in place of v0.6.1.
 - `SE_MANIFEST.toml` declares the dependency on `se-theory-persistence`.
 - The research environment is pinned to Python 3.14, and Python 3.15 is no longer
   listed as supported: the frozen clingo 5.8.2 release has no Python 3.15 wheels.
@@ -43,6 +43,17 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Lean CI, documentation deployment, `rel.ps1`, and Markdown lint settings follow the
   current SE Lean standard. The Ruff hook is v0.17.8.
 - `SE_MANIFEST.toml` uses schema version 0.9.0.
+- Updated Lean to v4.37.1 in the library and `lint/`, with Batteries v4.37.0
+  in `lint/`. Batteries has no v4.37.1 tag.
+- The lint driver imports `Batteries.Linter` in place of the deprecated
+  `Batteries.Tactic.Lint`, and no longer has a `module` header, which hid
+  theorem proofs from the linters. The list of linters is unchanged. One of
+  them, `unusedHavesSuffices`, finds nothing at present, because Batteries has
+  turned its test off.
+- Updated the shared project files with `pup-up`, except those that affect the
+  research environment.
+- Docs deployment uses no caches, so that old files are never published.
+- The release procedure no longer waits for the docs deployment before tagging.
 
 ---
 
@@ -172,7 +183,11 @@ git commit -m "Prepare X.Y.Z"
 git push -u origin main
 ```
 
-Verify actions run on GitHub. After success:
+Verify that every workflow except Docs Deploy succeeds on GitHub.
+Do not wait for Docs Deploy. It publishes pages and does not check the theory.
+Look at it after tagging, and fix any problem in a later commit.
+
+After success:
 
 ```shell
 git tag vX.Y.Z -m "X.Y.Z"

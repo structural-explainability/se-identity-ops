@@ -34,7 +34,7 @@ testDriver = "SETest"
 [[require]]
 name = "se-theory-persistence"
 git = "https://github.com/structural-explainability/se-theory-persistence"
-rev = "v0.10.0"
+rev = "v0.11.0"
 
 # ============================================================
 # === PUBLIC LIBRARY ===

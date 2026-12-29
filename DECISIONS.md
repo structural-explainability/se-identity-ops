@@ -158,7 +158,7 @@ and `statusCheck_eq_status` proves that the two are equal.
 The Python `Relation` and the exhaustive oracle are kept as independent implementations,
 because the comparison depends on their independence.
 
-Persistence is pinned to v0.10.0, the first release that includes the finite checks.
+Persistence is pinned to v0.11.0. The finite checks were first released in v0.10.0.
 
 ## Rejected Designs
 
