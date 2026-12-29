@@ -14,19 +14,19 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_lace_encodings_agree_with_the_interpreter_on_every_case_run() -> None:
+def test_lace_encodings_agree_with_the_interpreter_on_every_case_run(
+    tmp_path: Path,
+) -> None:
     """Run lace/run_lace.py and require zero mismatches and agreement everywhere."""
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "lace" / "run_lace.py")],
+        [sys.executable, str(ROOT / "lace" / "run_lace.py"), str(tmp_path)],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
-    report = json.loads(
-        (ROOT / "lace" / "results" / "lace_attempts.json").read_text(encoding="utf-8")
-    )
+    report = json.loads((tmp_path / "lace_attempts.json").read_text(encoding="utf-8"))
     assert report["status_open_world"]["mismatch_count"] == 0
     assert report["status_open_world"]["compared_pairs"] == 27 * 3 + 729 * 6
     for body in report["chicago_audit"].values():

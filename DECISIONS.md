@@ -160,6 +160,15 @@ because the comparison depends on their independence.
 
 Persistence is pinned to v0.11.0. The finite checks were first released in v0.10.0.
 
+### D-019. Runs are frozen, not the repository
+
+A recorded run is preserved by its commit, its `uv.lock`, and its committed results.
+The repository itself keeps moving, so that it still builds on current tools.
+An adapter library that wrote recorded tables stays at its exact version,
+and a test compares that version with the adapter records.
+Committed results are not regenerated when a tool is updated.
+The tests write their own results to a temporary folder.
+
 ## Rejected Designs
 
 ### R-001. The first seven-construct proposal

@@ -25,6 +25,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Programming Language :: Python :: Implementation :: CPython",
   "Topic :: Scientific/Engineering",
   "Typing :: Typed",
@@ -65,7 +66,11 @@ dev = [
   "ruff",
   "ty",
   "clingo", # WHY: Runs the LACE-style encodings in lace/ and checks them against the interpreter.
-  "packageurl-python>=0.17.6",
+  # REQ: Keep this exact version. It wrote the recorded example tables, and the
+  #      adapter.toml files name it. tests/test_adapters.py checks that they agree.
+  # HOW: To use another version, record a new run. Do not edit or regenerate the
+  #      committed results. State the reason in CHANGELOG.md and DOUBTS.md.
+  "packageurl-python==0.17.6",
 ]
 docs = [
   "zensical",
@@ -101,7 +106,6 @@ default-groups = "all"
 exclude-newer = "7 days"
 
 # WHY: Require prebuilt clingo wheels for reproducible research environments.
-# Python 3.15 wheels are unavailable for the frozen clingo 5.8.2 release.
 no-build-package = ["clingo"]
 
 # ============================================================

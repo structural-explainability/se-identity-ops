@@ -33,11 +33,13 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 - The Lean files use Persistence v0.11.0 in place of v0.6.1.
 - `SE_MANIFEST.toml` declares the dependency on `se-theory-persistence`.
-- The research environment is pinned to Python 3.14, and Python 3.15 is no longer
-  listed as supported: the frozen clingo 5.8.2 release has no Python 3.15 wheels.
+- The research environment uses Python 3.15 and clingo 5.8.3, the first clingo
+  release with Python 3.15 wheels. Every recorded example run gives the same output.
+- Dependencies are updated with the other repositories. `packageurl-python` stays at
+  exactly 0.17.6, because that version wrote the recorded example tables.
+- The LACE test writes its results to a temporary folder and leaves the committed
+  results unchanged.
 - `clingo` is installed only from prebuilt wheels.
-- `sit.ps1` is renamed `sit-freeze.ps1` and installs from the lockfile with
-  `uv sync --locked`.
 - LACE references link to the DOI.
 - Keywords match in `CITATION.cff` and `pyproject.toml`.
 - Lean CI, documentation deployment, `rel.ps1`, and Markdown lint settings follow the
@@ -50,9 +52,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   theorem proofs from the linters. The list of linters is unchanged. One of
   them, `unusedHavesSuffices`, finds nothing at present, because Batteries has
   turned its test off.
-- Updated the shared project files with `pup-up`, except those that affect the
-  research environment.
-- Docs deployment uses no caches, so that old files are never published.
+- Updated the shared project files with `pup-up`. The test coverage minimum
+  stays at 80 percent.
+- Docs deployment calls one shared workflow in the organization's `.github`
+  repository. It uses no caches, so that old files are never published.
 - The release procedure no longer waits for the docs deployment before tagging.
 
 ---
@@ -154,7 +157,7 @@ Return to root project folder and run:
 ```pwsh
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
-./sit-freeze.ps1
+./sit.ps1
 
 uvx cffconvert --validate
 uvx --with packaging validate-pyproject pyproject.toml
@@ -162,7 +165,7 @@ uvx se-manifest-schema validate-manifest --strict
 
 uv lock --check
 
-foreach ($v in '3.12','3.13','3.14') {
+foreach ($v in '3.12','3.13','3.14','3.15') {
   Write-Host "=== Python $v"
   uv run --isolated --frozen --python $v --no-default-groups --group dev python -m pytest -q
 }

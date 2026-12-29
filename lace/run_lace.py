@@ -7,6 +7,8 @@ WHY: The related-work boundary requires trying equivalent formulations before
      below records what could be expressed, what needed an awkward encoding, and
      what could not be expressed.
 HOW: python lace/run_lace.py        (needs the clingo package)
+     Add a folder name to write the results there. The tests do this, so that
+     they do not change the committed results.
 OBS: The encodings are my own plain-clingo versions of LACE-style semantics. They
      were NOT run on ASPEN or ASPEN+, which need a Python 3.9 environment, an
      asprin copy, and precomputed similarity facts (see docs/en/lace-attempts.md).
@@ -29,8 +31,9 @@ from se_identity_ops.syntax import Apply, Judge, OperatorDecl, Propose
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
-OUT = HERE / "results" / "lace_attempts.json"
-TIMINGS = HERE / "results" / "timings.json"  # not committed: depends on the machine
+OUT_FOLDER = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "results"
+OUT = OUT_FOLDER / "lace_attempts.json"
+TIMINGS = OUT_FOLDER / "timings.json"  # not committed: depends on the machine
 
 
 TIMES: dict[str, float] = {}

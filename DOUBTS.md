@@ -191,6 +191,8 @@ ASPEN and ASPEN+ were not run.
 #### Current Knowledge
 
 See [LACE Attempts](./docs/en/lace-attempts.md).
+The committed answers were computed with clingo 5.8.2.
+clingo 5.8.3 gave the same answers on 2026-12-29.
 
 #### Remaining Work
 
